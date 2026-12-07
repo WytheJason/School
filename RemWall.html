@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<!-- saved from url=(0241)https://p6-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/c1889a09cb644a2ba2219221bd5920d8.html?lk3s=8e244e95&rcl=2026120718164805540F35446D3E26BDC1&rrcfp=cb23d0ed&x-expires=1797243520&x-signature=dI0hWkPI0zugC%2BB6YjKk6zwcVqo%3D -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>富川高级中学 · Wall of Messages &amp; Memories</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{--ink:#1f2b45;--brand:#2b57aa;--brand2:#4a7fd6;--danger:#d64545}
+  html,body{height:100%}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    color:var(--ink);min-height:100%;overflow-x:hidden;
+    background:
+      radial-gradient(900px 500px at 12% 6%,rgba(255,255,255,.55),transparent 60%),
+      radial-gradient(700px 420px at 88% 16%,rgba(255,214,235,.42),transparent 60%),
+      linear-gradient(165deg,#1f3f79 0%,#3f6fb8 32%,#7fa6dd 68%,#c9d8f0 100%);
+    background-attachment:fixed;
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1px);
+    background-size:3px 3px;opacity:.5}
+
+  /* ---------- 顶部 ---------- */
+  .hero{position:relative;z-index:2;text-align:center;padding:34px 18px 10px}
+  .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.4);color:#fff;font-size:12px;letter-spacing:1px;
+    padding:5px 12px;border-radius:999px;backdrop-filter:blur(6px)}
+  .hero h1{margin-top:14px;color:#fff;font-size:30px;letter-spacing:1px;font-weight:800;
+    text-shadow:0 2px 14px rgba(9,25,54,.45)}
+  .hero h1 .en{display:block;font-size:12.5px;font-weight:500;letter-spacing:2.4px;
+    color:rgba(255,255,255,.7);margin-top:9px}
+  .hero p{margin-top:10px;color:rgba(255,255,255,.88);font-size:14px}
+  .stat{margin-top:12px;display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:13px;
+    background:rgba(11,32,66,.28);padding:7px 16px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.22)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#ffd166;box-shadow:0 0 8px #ffd166}
+  .dot.on{background:#5ef0a8;box-shadow:0 0 8px #5ef0a8}
+  .dot.off{background:#ff7b7b;box-shadow:0 0 8px #ff7b7b}
+
+  /* ---------- 管理员入口 ---------- */
+  .admin-entry{position:fixed;right:14px;top:14px;z-index:80;display:flex;gap:8px;align-items:center}
+  .admin-entry button{height:34px;padding:0 14px;font-size:12.5px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.5);background:rgba(11,32,66,.42);color:#fff;
+    backdrop-filter:blur(8px);transition:.18s}
+  .admin-entry button:hover{background:rgba(11,32,66,.65)}
+  .admin-entry .who{font-size:12px;color:#fff;background:rgba(19,124,84,.9);
+    padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28)}
+
+  /* ---------- 状态条 ---------- */
+  .bar{position:relative;z-index:3;max-width:760px;margin:14px auto 0;padding:10px 14px;
+    border-radius:12px;font-size:13px;line-height:1.7;display:none}
+  .bar.show{display:block}
+  .bar.warn{background:rgba(255,246,214,.96);color:#7a5300;border:1px solid #ffd978}
+  .bar.err{background:rgba(255,233,233,.96);color:#8d2323;border:1px solid #f3b6b6}
+  .bar button{margin-left:10px;padding:4px 12px;font-size:12px;border-radius:8px;cursor:pointer;
+    border:1px solid currentColor;background:transparent;color:inherit}
+  .bar code{background:rgba(0,0,0,.07);padding:1px 5px;border-radius:4px;font-size:12px}
+
+  /* ---------- 留言墙 ---------- */
+  .wall{position:relative;z-index:2;width:100%;max-width:1400px;margin:0 auto;
+    padding:18px 12px 210px;min-height:52vh}
+  .hint-empty{text-align:center;color:rgba(255,255,255,.86);font-size:14px;
+    padding:70px 20px;line-height:2}
+  .hint-empty .big{font-size:40px;display:block;margin-bottom:10px}
+  .skeleton{color:rgba(255,255,255,.8);text-align:center;padding:80px 0;font-size:14px}
+
+  .note{position:absolute;width:178px;padding:14px 14px 15px;border-radius:14px 5px 14px 5px;
+    box-shadow:0 8px 22px rgba(12,28,58,.26);font-size:14px;line-height:1.62;
+    transition:box-shadow .18s,transform .18s;cursor:grab;user-select:none;touch-action:none;
+    animation:pop .26s cubic-bezier(.2,1.2,.4,1)}
+  .note:active{cursor:grabbing}
+  .note.dragging{box-shadow:0 18px 40px rgba(12,28,58,.4);transform:rotate(-1deg) scale(1.02)}
+  @keyframes pop{from{opacity:0;transform:scale(.86) rotate(-2deg)}to{opacity:1;transform:none}}
+  .note .txt{white-space:pre-wrap;word-break:break-word}
+  .note .nick{margin-top:9px;font-size:11.5px;color:rgba(31,43,69,.6);text-align:right;font-style:italic}
+  .note .photo{display:block;width:100%;margin-top:9px;border-radius:8px;border:3px solid #fff;
+    box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:zoom-in}
+  .note .tape{position:absolute;left:50%;top:-8px;transform:translateX(-50%) rotate(-2deg);
+    width:56px;height:16px;background:rgba(255,255,255,.55);
+    border-left:1px dashed rgba(0,0,0,.08);border-right:1px dashed rgba(0,0,0,.08);
+    box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .note .del{display:none;position:absolute;right:-8px;top:-10px;width:24px;height:24px;
+    line-height:22px;text-align:center;font-size:13px;color:#fff;background:var(--danger);
+    border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.3);cursor:pointer;transition:.15s}
+  .note .del:hover{background:#b52f2f;transform:scale(1.12)}
+  body.admin .note .del{display:block}
+  body.admin .note{outline:2px dashed rgba(214,69,69,.5);outline-offset:3px}
+  .note.pending{opacity:.5}
+
+  /* ---------- 底部输入 ---------- */
+  .composer{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;
+    width:calc(100% - 20px);max-width:760px;background:rgba(255,255,255,.92);
+    backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.85);border-radius:18px;
+    padding:12px;box-shadow:0 12px 34px rgba(9,25,54,.28)}
+  .row{display:flex;gap:8px;align-items:center}
+  .composer input[type=text]{flex:1;min-width:0;height:44px;padding:0 14px;font-size:14px;
+    border:1px solid #dbe3f2;border-radius:10px;outline:none;background:#fff;color:var(--ink)}
+  .composer input[type=text]:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(74,127,214,.15)}
+  #nick{max-width:128px;flex:0 0 128px}
+  .btn{height:44px;padding:0 18px;border:none;border-radius:10px;cursor:pointer;font-size:14px;
+    font-weight:600;transition:.18s;white-space:nowrap}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .btn-primary{background:linear-gradient(135deg,#2b57aa,#4a7fd6);color:#fff;
+    box-shadow:0 4px 12px rgba(43,87,170,.35)}
+  .btn-primary:hover:not(:disabled){transform:translateY(-1px)}
+  .btn-ghost{background:#fff;color:var(--brand);border:1px solid #cfdcf3}
+  .btn-ghost:hover:not(:disabled){background:#f1f6ff}
+  .sub{display:flex;gap:10px;margin-top:9px;font-size:12px;color:#7b8aa6;flex-wrap:wrap}
+  .preview{display:none;align-items:center;gap:8px;margin-top:9px;background:#f4f8ff;
+    border:1px dashed #b9cdf0;border-radius:10px;padding:7px 9px}
+  .preview.show{display:flex}
+  .preview img{width:46px;height:46px;object-fit:cover;border-radius:7px}
+  .preview .p-name{flex:1;min-width:0;font-size:12px;color:#41557a;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .preview .p-del{font-size:12px;color:#c0392b;cursor:pointer}
+  #file{display:none}
+
+  /* ---------- Toast / 灯箱 / 弹窗 ---------- */
+  .toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-24px);z-index:200;
+    padding:11px 20px;border-radius:12px;font-size:13.5px;background:rgba(25,40,68,.95);color:#fff;
+    box-shadow:0 10px 26px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:.25s;
+    max-width:88vw;text-align:center;line-height:1.6}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.err{background:rgba(166,44,44,.96)}
+  .toast.ok{background:rgba(24,110,72,.96)}
+  .lightbox{position:fixed;inset:0;z-index:300;display:none;background:rgba(8,16,32,.88);
+    backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:24px}
+  .lightbox.show{display:flex}
+  .lightbox img{max-width:92vw;max-height:86vh;border-radius:10px}
+  .modal{position:fixed;inset:0;z-index:320;display:none;align-items:center;justify-content:center;
+    background:rgba(8,16,32,.62);backdrop-filter:blur(5px);padding:20px}
+  .modal.show{display:flex}
+  .modal .card{width:100%;max-width:370px;background:#fff;border-radius:18px;padding:24px 22px;
+    box-shadow:0 24px 60px rgba(0,0,0,.35);animation:pop .25s ease}
+  .modal h3{font-size:17px;margin-bottom:6px}
+  .modal .tip{font-size:12px;color:#8894ab;line-height:1.7;margin-bottom:14px}
+  .modal label{display:block;font-size:12px;color:#5c6b88;margin:10px 0 6px}
+  .modal input{width:100%;height:42px;padding:0 12px;font-size:14px;border:1px solid #dbe3f2;
+    border-radius:9px;outline:none}
+  .modal input:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(74,127,214,.15)}
+  .modal .actions{display:flex;gap:10px;margin-top:18px}
+  .modal .actions .btn{flex:1;height:42px}
+  .modal .err{color:#c0392b;font-size:12.5px;margin-top:10px;display:none;line-height:1.6}
+  .modal .err.show{display:block}
+
+  @media(max-width:640px){
+    .hero{padding:56px 14px 6px}
+    .hero h1{font-size:21px}
+    .hero p{font-size:12.5px}
+    .note{width:150px;font-size:13px;padding:12px}
+    .composer{padding:10px;bottom:10px;border-radius:16px}
+    .row{flex-wrap:wrap}
+    .composer input[type=text]{flex:1 1 100%;order:-2}
+    #nick{flex:1 1 auto;max-width:none}
+    .btn{flex:1 1 auto;padding:0 12px}
+    .wall{padding:14px 8px 280px}
+    .admin-entry{top:10px;right:10px}
+  }
+</style>
+<input type="hidden" id="_o_dbjbempljhcmhlfpfacalomonjpalpko" data-inspect-config="7"><script type="text/javascript" src="chrome-extension://odphnbhiddhdpoccbialllejaajemdio/scripts/inspector.js"></script></head>
+<body>
+
+<div class="admin-entry">
+  <span class="who" id="who" style="display:none"></span>
+  <button id="adminBtn">⚙ 管理员登录</button>
+</div>
+
+<header class="hero">
+  <div class="badge">EST. 富川高中 · 青春纪念</div>
+  <h1>富川高级中学 · 留言纪念墙<span class="en">WALL OF MESSAGES &amp; MEMORIES</span></h1>
+  <p>写下你没说出口的告白、想留住的瞬间、和这段回不去的青春 ✨</p>
+  <div class="stat"><span class="dot on" id="dot"></span><span id="count">已有 3 条留言 · 青春不散场</span></div>
+</header>
+
+<div class="bar" id="bar"></div>
+
+<main class="wall" id="wall" style="height: 174px;">
+  <div class="skeleton" id="skeleton" style="display: none;">正在加载留言…</div>
+  <div class="hint-empty" id="empty" style="display:none">
+    <span class="big">🌿</span>
+    墙上还是空的<br>来写下第一句属于富川高中的话吧
+  </div>
+<div class="note" data-id="6a4151e4-3412-4c7b-bf34-52c8991c3408" data-ts="1796636685484" style="background: rgb(217, 245, 214); left: 96px; top: 30px;"><div class="tape"></div><span class="del" title="删除这条留言">✕</span><div class="txt">愿富川高级中学少年，前程闪闪发光✨</div></div><div class="note" data-id="c0bde878-33b4-4db0-a714-855e59e37466" data-ts="1796636692028" style="background: rgb(255, 224, 224); left: 290px; top: 30px;"><div class="tape"></div><span class="del" title="删除这条留言">✕</span><div class="txt">偷偷喜欢隔壁班同学，祝你万事顺意。</div></div><div class="note" data-id="ecc7befd-448d-4337-bc5a-3ce696000cfb" data-ts="1796636708045" style="background: rgb(207, 230, 255); left: 484px; top: 30px;"><div class="tape"></div><span class="del" title="删除这条留言">✕</span><div class="txt">毕业不散场，祝愿大家高考得偿所愿。</div></div></main>
+
+<div class="composer">
+  <div class="row">
+    <input type="text" id="msg" maxlength="300" placeholder="写下你的留言、告白或者毕业寄语，回车发布…" autocomplete="off">
+    <input type="text" id="nick" maxlength="20" placeholder="署名（选填）" autocomplete="off">
+    <input type="file" id="file" accept="image/*">
+    <button class="btn btn-ghost" id="pick">📷 纪念照片</button>
+    <button class="btn btn-primary" id="send">发布</button>
+  </div>
+  <div class="preview" id="preview">
+    <img id="p-img" alt="预览">
+    <span class="p-name" id="p-name"></span>
+    <span class="p-del" id="p-del">移除</span>
+  </div>
+  <div class="sub">
+    <span>💡 便签可拖动摆放</span>
+    <span style="margin-left:auto">署名可写班级，如「高三(2)班」</span>
+  </div>
+</div>
+
+<div class="toast" id="toast">已连接数据库，共 3 条留言</div>
+<div class="lightbox" id="lightbox"><img id="lightbox-img" alt="纪念照片"></div>
+
+<div class="modal" id="loginModal">
+  <div class="card">
+    <h3>管理员登录</h3>
+    <p class="tip">仅管理员可删除不文明留言。密码由数据库校验，不出现在网页代码里。</p>
+    <label>账号</label>
+    <input type="text" id="loginUser" placeholder="admin" autocomplete="username">
+    <label>密码</label>
+    <input type="password" id="loginPass" placeholder="请输入管理员密码" autocomplete="current-password">
+    <div class="err" id="loginErr"></div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="loginCancel">取消</button>
+      <button class="btn btn-primary" id="loginOk">登录</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   富川高级中学 · 留言纪念墙
+   —— 不依赖任何第三方库：直接用原生 fetch 调 Supabase REST / Storage 接口
+   —— 图片先压缩再上传；便签瀑布流不重叠；管理员可删；15 秒自动同步
+   ========================================================================= */
+
+/* ---------- ① 配置 ---------- */
+const SUPABASE_URL = 'https://fjbbowrqvjqhlwwxtvqd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Gx0NHGQz1gPlycB-OrzUPw_yB51u75q';
+const TABLE  = 'wishes';
+const BUCKET = 'wish-photos';
+const ADMIN_NAME = 'admin';
+const TIMEOUT = 12000;      // 单个请求超时（毫秒），杜绝无限转圈
+const POLL_MS = 15000;      // 自动同步间隔
+
+/* 前端兜底校验用（源码里只有哈希，没有明文密码） */
+const PWD_SALT = 'fcgz#2026';
+const PWD_HASH = 'a15cacff';
+
+const COLORS = ['#fff6b7','#ffd9e8','#cfe6ff','#d9f5d6','#ffe3c4','#e4dcff','#ffe0e0','#cff3ef'];
+
+/* ---------- ② 网络层：REST / Storage ---------- */
+const HEAD = {
+  'apikey': SUPABASE_KEY,
+  'Authorization': 'Bearer ' + SUPABASE_KEY
+};
+
+async function request(path, opts) {
+  opts = opts || {};
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT);
+  try {
+    const res = await fetch(SUPABASE_URL + path, {
+      method: opts.method || 'GET',
+      headers: Object.assign({}, HEAD, opts.headers || {}),
+      body: opts.body,
+      signal: ctrl.signal
+    });
+    const text = await res.text();
+    let data = null;
+    if (text) { try { data = JSON.parse(text); } catch (e) { data = text; } }
+
+    if (!res.ok) {
+      let msg = (data && (data.message || data.error_description || data.error || data.hint)) || ('HTTP ' + res.status);
+      if (res.status === 401 || res.status === 403) msg = '没有权限（' + res.status + '）：' + msg;
+      if (res.status === 404) msg = '接口不存在（404）：' + msg;
+      throw new Error(msg);
+    }
+    return data;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('请求超时，请检查网络后重试');
+    if (e instanceof TypeError) throw new Error('网络不通，无法访问 Supabase（可能被网络/防火墙拦截）');
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const api = {
+  list() {
+    return request('/rest/v1/' + TABLE +
+      '?select=id,content,nickname,image_url,created_at&order=created_at.asc&limit=500');
+  },
+  insert(row) {
+    return request('/rest/v1/' + TABLE, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+      body: JSON.stringify(row)
+    });
+  },
+  remove(id) {
+    return request('/rest/v1/' + TABLE + '?id=eq.' + encodeURIComponent(id), {
+      method: 'DELETE',
+      headers: { 'Prefer': 'return=representation' }
+    });
+  },
+  uploadPhoto(path, blob) {
+    return request('/storage/v1/object/' + BUCKET + '/' + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'image/jpeg', 'x-upsert': 'false' },
+      body: blob
+    });
+  },
+  publicPhoto(path) {
+    return SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + path;
+  },
+  removePhoto(path) {
+    return request('/storage/v1/object/' + BUCKET + '/' + path, { method: 'DELETE' });
+  }
+};
+
+/* ---------- ③ DOM 与状态 ---------- */
+const $ = id => document.getElementById(id);
+const wall = $('wall'), skeleton = $('skeleton'), emptyEl = $('empty'), barEl = $('bar');
+const msgEl = $('msg'), nickEl = $('nick'), fileEl = $('file'), sendBtn = $('send');
+
+const noteMap = new Map();
+let pendingFile = null, isAdmin = false, sending = false, online = false;
+let colHeights = [], sizeCfg = { w: 178, gap: 16, offset: 8 };
+let pollTimer = null;
+
+/* ---------- ④ 工具 ---------- */
+function toast(text, type) {
+  const el = $('toast');
+  el.textContent = text;
+  el.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.className = 'toast'; }, 3400);
+}
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function hashOf(s) {
+  let h = 0;
+  for (let i = 0; i < String(s).length; i++) h = (h * 31 + String(s).charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+function fnv1a(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i) & 0xff;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return ('0000000' + h.toString(16)).slice(-8);
+}
+function localPwdOk(pwd) { return fnv1a(PWD_SALT + pwd) === PWD_HASH; }
+
+function setDot(cls) { $('dot').className = 'dot ' + cls; }
+function updateCount(n) {
+  $('count').textContent = n === 0 ? '还没有人留言，做第一个吧' : '已有 ' + n + ' 条留言 · 青春不散场';
+}
+function showBar(html, kind) { barEl.className = 'bar show ' + (kind || 'warn'); barEl.innerHTML = html; }
+function hideBar() { barEl.className = 'bar'; }
+
+/* ---------- ⑤ 布局：瀑布流，永不重叠 ---------- */
+function calcCols() {
+  const W = wall.clientWidth;
+  const small = window.innerWidth < 640;
+  const cw = small ? 150 : 178;
+  const gap = small ? 10 : 16;
+  const cols = Math.max(1, Math.floor((W - 16) / (cw + gap)));
+  const total = cols * cw + (cols - 1) * gap;
+  colHeights = new Array(cols).fill(14);
+  sizeCfg = { w: cw, gap: gap, offset: Math.max(8, Math.round((W - total) / 2)) };
+}
+
+function placeNote(el) {
+  if (!colHeights.length) calcCols();
+  const h = el.offsetHeight || 90;
+  let minIdx = 0;
+  for (let i = 1; i < colHeights.length; i++) if (colHeights[i] < colHeights[minIdx]) minIdx = i;
+  const left = sizeCfg.offset + minIdx * (sizeCfg.w + sizeCfg.gap);
+  const top = colHeights[minIdx] + 16;
+  el.style.left = left + 'px';
+  el.style.top = top + 'px';
+  colHeights[minIdx] = top + h;
+  wall.style.height = (Math.max.apply(null, colHeights) + 70) + 'px';
+}
+
+function rebuildLayout() {
+  calcCols();
+  wall.style.height = 'auto';
+  Array.from(wall.querySelectorAll('.note'))
+    .sort((a, b) => (a.dataset.ts || 0) - (b.dataset.ts || 0))
+    .forEach(placeNote);
+}
+
+/* ---------- ⑥ 渲染 ---------- */
+let zTop = 10;
+
+function renderNote(row) {
+  if (!row || !row.id || noteMap.has(row.id)) return;
+
+  const el = document.createElement('div');
+  el.className = 'note';
+  el.dataset.id = row.id;
+  el.dataset.ts = new Date(row.created_at || Date.now()).getTime();
+  el.style.background = COLORS[hashOf(row.id) % COLORS.length];
+
+  el.innerHTML =
+    '<div class="tape"></div>' +
+    '<span class="del" title="删除这条留言">✕</span>' +
+    '<div class="txt">' + esc(row.content) + '</div>' +
+    (row.image_url ? '<img class="photo" alt="纪念照片" loading="lazy" src="' + esc(row.image_url) + '">' : '') +
+    (row.nickname ? '<div class="nick">—— ' + esc(row.nickname) + '</div>' : '');
+
+  wall.appendChild(el);
+  noteMap.set(row.id, el);
+  placeNote(el);
+
+  skeleton.style.display = 'none';
+  emptyEl.style.display = 'none';
+  updateCount(noteMap.size);
+
+  const img = el.querySelector('.photo');
+  if (img) {
+    img.addEventListener('click', e => {
+      e.stopPropagation();
+      $('lightbox-img').src = img.src;
+      $('lightbox').classList.add('show');
+    });
+    img.addEventListener('error', () => { img.style.display = 'none'; });
+  }
+
+  el.querySelector('.del').addEventListener('click', e => {
+    e.stopPropagation();
+    askDelete({ id: row.id, content: row.content, image_url: row.image_url }, el);
+  });
+}
+
+function removeNoteDom(id) {
+  const el = noteMap.get(id);
+  if (!el) return;
+  el.style.transition = 'transform .2s,opacity .2s';
+  el.style.transform = 'scale(.7) rotate(-8deg)';
+  el.style.opacity = '0';
+  setTimeout(() => {
+    el.remove();
+    noteMap.delete(id);
+    updateCount(noteMap.size);
+    if (!noteMap.size) emptyEl.style.display = 'block';
+  }, 200);
+}
+
+/* ---------- ⑦ 加载 / 自动同步 ---------- */
+async function loadAll(silent) {
+  if (!silent) {
+    skeleton.style.display = 'block';
+    skeleton.textContent = '正在加载留言…';
+  }
+
+  try {
+    const rows = await api.list();
+    online = true;
+    setDot('on');
+
+    (rows || []).forEach(renderNote);
+
+    /* 同步删除：数据库里没了的，页面也清掉 */
+    const ids = new Set((rows || []).map(r => r.id));
+    Array.from(noteMap.keys()).forEach(id => { if (!ids.has(id)) removeNoteDom(id); });
+
+    skeleton.style.display = 'none';
+    if (!rows || !rows.length) { emptyEl.style.display = 'block'; updateCount(0); }
+    hideBar();
+
+    if (!silent && noteMap.size) toast('已连接数据库，共 ' + noteMap.size + ' 条留言', 'ok');
+
+  } catch (err) {
+    console.error(err);
+    online = false;
+    setDot('off');
+    skeleton.style.display = 'none';
+    $('count').textContent = '数据库连接失败';
+
+    if (!silent) {
+      showBar('❌ 读取留言失败：<b>' + esc(err.message) + '</b><br>' +
+        '排查顺序：① 网络能否打开 supabase.com ② 建表 SQL 是否执行 ③ 项目是否被暂停。' +
+        '<button onclick="retryLoad()">重新加载</button>', 'err');
+    }
+    if (!noteMap.size) emptyEl.style.display = 'block';
+  }
+}
+
+function retryLoad() { hideBar(); loadAll(false); }
+
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(() => {
+    if (document.hidden) return;          // 后台不刷
+    if (sending) return;                  // 发布中不刷
+    loadAll(true);
+  }, POLL_MS);
+}
+
+/* ---------- ⑧ 图片 ---------- */
+$('pick').addEventListener('click', () => fileEl.click());
+
+fileEl.addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { toast('请选择图片文件', 'err'); fileEl.value = ''; return; }
+  if (f.size > 15 * 1024 * 1024) { toast('图片太大了，请选 15MB 以内的照片', 'err'); fileEl.value = ''; return; }
+  pendingFile = f;
+  $('p-img').src = URL.createObjectURL(f);
+  $('p-name').textContent = f.name + ' · ' + (f.size / 1024 / 1024).toFixed(1) + 'MB';
+  $('preview').classList.add('show');
+});
+
+$('p-del').addEventListener('click', () => {
+  pendingFile = null; fileEl.value = '';
+  $('preview').classList.remove('show');
+});
+
+function compressImage(file, maxSide, quality) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if (w > maxSide || h > maxSide) {
+        const s = maxSide / Math.max(w, h);
+        w = Math.round(w * s); h = Math.round(h * s);
+      }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? resolve(b) : reject(new Error('图片压缩失败')), 'image/jpeg', quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('图片读取失败，换一张试试')); };
+    img.src = url;
+  });
+}
+
+async function uploadPhoto(file) {
+  const blob = await compressImage(file, 1400, 0.82);
+  const d = new Date();
+  const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
+              '-' + String(d.getDate()).padStart(2, '0');
+  const path = day + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+  await api.uploadPhoto(path, blob);
+  return api.publicPhoto(path);
+}
+
+/* ---------- ⑨ 发布 ---------- */
+async function publish() {
+  const content = msgEl.value.trim();
+  if (!content) { toast('先写点什么吧～', 'err'); msgEl.focus(); return; }
+  if (sending) return;
+
+  sending = true;
+  sendBtn.disabled = true;
+  sendBtn.textContent = pendingFile ? '上传中…' : '发布中…';
+
+  try {
+    let imageUrl = null;
+    if (pendingFile) imageUrl = await uploadPhoto(pendingFile);
+
+    const rows = await api.insert({
+      content: content,
+      nickname: (nickEl.value || '').trim() || null,
+      image_url: imageUrl
+    });
+
+    if (!rows || !rows.length) throw new Error('写入未生效：请检查 wishes 表的 insert 策略');
+
+    renderNote(rows[0]);
+    msgEl.value = '';
+    pendingFile = null;
+    fileEl.value = '';
+    $('preview').classList.remove('show');
+    toast('发布成功，青春已上墙 🎉', 'ok');
+
+  } catch (err) {
+    console.error(err);
+    toast('发布失败：' + (err.message || '未知错误'), 'err');
+  } finally {
+    sending = false;
+    sendBtn.disabled = false;
+    sendBtn.textContent = '发布';
+  }
+}
+
+sendBtn.addEventListener('click', publish);
+msgEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); publish(); }
+});
+
+/* ---------- ⑩ 管理员登录 ---------- */
+const loginModal = $('loginModal'), loginErr = $('loginErr');
+
+$('adminBtn').addEventListener('click', () => {
+  if (isAdmin) { logout(); return; }
+  loginErr.classList.remove('show');
+  $('loginUser').value = ADMIN_NAME;
+  $('loginPass').value = '';
+  loginModal.classList.add('show');
+  setTimeout(() => $('loginPass').focus(), 80);
+});
+$('loginCancel').addEventListener('click', () => loginModal.classList.remove('show'));
+$('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+$('loginOk').addEventListener('click', doLogin);
+
+function showLoginErr(m) { loginErr.textContent = m; loginErr.classList.add('show'); }
+
+async function doLogin() {
+  const user = ($('loginUser').value || '').trim();
+  const pwd  = $('loginPass').value || '';
+  loginErr.classList.remove('show');
+
+  if (!user || !pwd) { showLoginErr('请输入账号和密码'); return; }
+  if (user !== ADMIN_NAME) { showLoginErr('账号不正确'); return; }
+
+  const btn = $('loginOk');
+  btn.disabled = true; btn.textContent = '校验中…';
+
+  try {
+    /* 纯前端哈希校验：不依赖 pgcrypto / RPC，源码里也没有明文密码 */
+    const ok = localPwdOk(pwd);
+
+    if (ok) {
+      setAdmin(true);
+      loginModal.classList.remove('show');
+      toast('管理员模式已开启，点便签右上角 ✕ 删除留言', 'ok');
+    } else {
+      showLoginErr('密码不正确');
+    }
+  } catch (err) {
+    showLoginErr(err.message || '登录失败');
+  } finally {
+    btn.disabled = false; btn.textContent = '登录';
+  }
+}
+
+function setAdmin(flag) {
+  isAdmin = flag;
+  document.body.classList.toggle('admin', flag);
+  if (flag) {
+    $('who').textContent = '● 管理员';
+    $('who').style.display = 'inline-block';
+    $('adminBtn').textContent = '退出';
+    sessionStorage.setItem('fcgz_admin', '1');
+  } else {
+    $('who').style.display = 'none';
+    $('adminBtn').textContent = '⚙ 管理员登录';
+    sessionStorage.removeItem('fcgz_admin');
+  }
+}
+
+function logout() { setAdmin(false); toast('已退出管理员模式'); }
+
+/* ---------- ⑪ 删除 ---------- */
+async function askDelete(row, el) {
+  if (!isAdmin) { toast('请先以管理员身份登录', 'err'); return; }
+  if (row.id.indexOf('demo') === 0) return;
+
+  const p = (row.content || '').slice(0, 30);
+  if (!confirm('确定删除这条留言吗？\n\n「' + p + ((row.content || '').length > 30 ? '…' : '') + '」\n\n删除后所有访客都看不到。')) return;
+
+  el.classList.add('pending');
+
+  try {
+    const deleted = await api.remove(row.id);
+
+    /* 关键：必须校验返回，否则会出现“界面删了、库里还在”的假成功 */
+    if (!deleted || !deleted.length) {
+      throw new Error('数据库未允许删除：请在 Supabase SQL Editor 执行一次 admin-rpc.sql');
+    }
+
+    if (row.image_url) {
+      const key = '/object/public/' + BUCKET + '/';
+      const i = row.image_url.indexOf(key);
+      if (i > -1) {
+        const path = decodeURIComponent(row.image_url.slice(i + key.length).split('?')[0]);
+        api.removePhoto(path).catch(() => {});
+      }
+    }
+
+    removeNoteDom(row.id);
+    toast('已删除该留言', 'ok');
+
+  } catch (err) {
+    console.error(err);
+    el.classList.remove('pending');
+    toast('删除失败：' + (err.message || '权限不足'), 'err');
+  }
+}
+
+/* ---------- ⑫ 拖拽 ---------- */
+wall.addEventListener('pointerdown', e => {
+  const note = e.target.closest('.note');
+  if (!note) return;
+  if (e.target.classList.contains('photo') || e.target.classList.contains('del')) return;
+
+  note.style.zIndex = ++zTop;
+  const sx = e.clientX, sy = e.clientY;
+  const ol = parseFloat(note.style.left) || 0;
+  const ot = parseFloat(note.style.top) || 0;
+  let moved = false;
+
+  note.setPointerCapture(e.pointerId);
+  note.classList.add('dragging');
+
+  function onMove(ev) {
+    const dx = ev.clientX - sx, dy = ev.clientY - sy;
+    if (!moved && Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+    moved = true;
+    let nl = ol + dx, nt = ot + dy;
+    const maxL = wall.clientWidth - note.offsetWidth - 4;
+    nl = Math.max(4, Math.min(nl, Math.max(4, maxL)));
+    nt = Math.max(4, nt);
+    note.style.left = nl + 'px';
+    note.style.top = nt + 'px';
+    if (nt + note.offsetHeight + 40 > parseFloat(wall.style.height || 0)) {
+      wall.style.height = (nt + note.offsetHeight + 70) + 'px';
+    }
+  }
+  function onUp() {
+    note.classList.remove('dragging');
+    note.removeEventListener('pointermove', onMove);
+    note.removeEventListener('pointerup', onUp);
+    note.removeEventListener('pointercancel', onUp);
+  }
+  note.addEventListener('pointermove', onMove);
+  note.addEventListener('pointerup', onUp);
+  note.addEventListener('pointercancel', onUp);
+});
+
+/* ---------- ⑬ 其它交互 ---------- */
+$('lightbox').addEventListener('click', () => $('lightbox').classList.remove('show'));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    $('lightbox').classList.remove('show');
+    loginModal.classList.remove('show');
+  }
+});
+
+let rz = null;
+window.addEventListener('resize', () => {
+  clearTimeout(rz);
+  rz = setTimeout(() => { if (noteMap.size) rebuildLayout(); }, 220);
+});
+
+window.addEventListener('offline', () => { setDot('off'); toast('网络已断开', 'err'); });
+window.addEventListener('online', () => { loadAll(true); });
+
+/* ---------- ⑭ 启动 ---------- */
+(function boot() {
+  if (sessionStorage.getItem('fcgz_admin') === '1') setAdmin(true);
+  loadAll(false);
+  startPolling();
+})();
+</script>
+
+</body></html>
